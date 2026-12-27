@@ -36,7 +36,7 @@ Surfaces Sonarr and Radarr system health alerts alongside failed, blocked, or wa
 
 - **System Health (`/api/v3/health`):** Errors, warnings, and optional notices from Sonarr and Radarr with direct **Servarr Wiki** troubleshooting links and optional links to `/system/status`.
 - **Queue Attention Needed (`/api/v3/queue`):** Failed downloads, `importBlocked` items, optional `importPending` items, and any queue entry carrying `statusMessages` or `errorMessage`—with exact human-readable reasons shown inline in **Expanded** layout and on hover in **Compact** layout.
-- **Clean "All clear" state:** Once all monitored apps finish loading and the entire queue has been checked with zero health alerts and zero stuck/failed items, the tile renders a quiet green banner (noting how many other items are in the queue). If a queue has more items than the checked page, it honestly shows a blue **No problems found so far** notice and a `12/40 checked` pill instead of claiming All clear.
+- **Clean "All clear" state:** Once all monitored apps finish loading and the entire queue has been checked with zero health alerts and zero stuck/failed items, the tile renders a quiet green banner (noting how many other items are in the queue). If a queue has more items than the checked page, it honestly shows a blue **No problems found so far** notice and a `40/60 checked` pill instead of claiming All clear.
 - **Problems only vs. Full overview:** Focus strictly on issues by default, or switch to **Full overview** to also list active healthy downloads with accessible progress bars and remaining time.
 - **Brand or minimal icons:** Automatically renders official Sonarr, Radarr, SABnzbd, NZBGet, qBittorrent, Transmission, Deluge, and ruTorrent icons from [homarr-labs/dashboard-icons](https://github.com/homarr-labs/dashboard-icons), or toggle **Show brand app & client icons** off for Homarr's built-in Tabler icons only (zero external image requests).
 - **Partial outage resilience:** If one server is restarting or unreachable, its status pill turns red with an inline error notice while the other app continues reporting normally.
@@ -113,7 +113,7 @@ Custom widgets cannot define CSS classes, so key elements expose `data-arr-healt
 | Import button stays disabled | Scroll down in Import Review and bind both **Sonarr** and **Radarr** integrations—or import a single-app manifest from `variants/`. |
 | *Couldn't load Sonarr or Radarr data* | Confirm each integration passes its connection test under **Management → Integrations**, and verify the signed-in viewer has **full integration access**. |
 | Widget fails for guests on a public board | Expected Homarr limitation: integration-backed custom widgets require signed-in viewers with `full` integration access. |
-| Footer shows *"first 12 checked"* or *"first 24 checked"* | Each queue query fetches `pageSize=12` per app (up to 24 combined) without nested series/movie objects to stay well under Homarr's 1 MiB response cap and template evaluation limits. |
+| Footer shows *"40 checked"* or *"80 checked"* | Each queue query fetches `pageSize=40` per app (up to 80 combined) without nested series/movie objects to stay well under Homarr's 1 MiB response cap and template evaluation limits. |
 | Clicking Sonarr/Radarr does nothing | Enter a browser-reachable `http://` or `https://` base URL (without query strings or `#` fragments) in **Sonarr URL** / **Radarr URL** under widget settings. |
 | Workbench shows `UNKNOWN_MANTINE_PROP` warnings | Expected informational notices for the `data-arr-health` and `data-severity` Custom CSS hooks; Homarr passes them through to the DOM cleanly. |
 
@@ -141,7 +141,7 @@ python tests/mock_arr_server.py --scenario warning
 ## Known limits
 
 - Strictly read-only in v1.0 (no queue removal, blocklist, or retry actions).
-- Fetches up to `pageSize=12` queue records per app (24 combined) and renders up to `15` rows per tile to stay comfortably inside Homarr's response and template evaluation budgets.
+- Checks up to `pageSize=40` queue records per app (80 combined). Sonarr lists a season pack once per episode, so the widget groups each download into one row; footer totals still count every episode, like Sonarr does. It shows up to `15` rows per tile, and up to `8` downloads and `6` health alerts per app when both apps are displayed, to stay comfortably inside Homarr's response and template evaluation budgets.
 - Integration-backed requests require signed-in viewers with `full` integration access (no anonymous guest access).
 - Hover tooltips (`title`) do not appear on touch screens.
 - English labels only.

@@ -20,6 +20,7 @@ def rewrite_template_for_single_app(template: str, app: str) -> str:
     if app == "sonarr":
         replacements = (
             ('scope: options.appsScope ?? "both",', 'scope: "sonarr",'),
+            ('keep: (options.appsScope ?? "both") === "both" ? 8 : 15,', "keep: 15,"),
             (
                 'rRawUrl: typeof options.radarrUrl === "string" ? options.radarrUrl.trim().replace(/\\/+$/, "") : "",',
                 'rRawUrl: "",',
@@ -32,6 +33,7 @@ def rewrite_template_for_single_app(template: str, app: str) -> str:
     elif app == "radarr":
         replacements = (
             ('scope: options.appsScope ?? "both",', 'scope: "radarr",'),
+            ('keep: (options.appsScope ?? "both") === "both" ? 8 : 15,', "keep: 15,"),
             (
                 'sRawUrl: typeof options.sonarrUrl === "string" ? options.sonarrUrl.trim().replace(/\\/+$/, "") : "",',
                 'sRawUrl: "",',

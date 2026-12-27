@@ -2,6 +2,14 @@
 
 All notable changes to **Arr Health Monitor** will be documented in this file.
 
+## [1.0.2] — Season Packs
+
+### Fixed
+- Season packs show as one row with an episode count. Sonarr lists a pack once per episode, so one stuck 24-episode pack looked like 12 separate issues.
+- A season pack no longer fills the whole checked page and hides other stuck downloads. The widget now checks 40 queue records per app instead of 12, and shows problem downloads first.
+- Many health alerts at once no longer exceed Homarr's render limits.
+- Issue counts show a `+` when part of the queue was not checked, and downloads longer than a day show time left as `3d 04:12:33`.
+
 ## [1.0.1] — Pre-Workshop Hardening
 
 ### Added
