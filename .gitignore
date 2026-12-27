@@ -1,0 +1,18 @@
+# Local secrets, private exports, and deployment-specific test configs
+private/
+local/
+*.local.json
+*.local.env
+.env
+.env.*
+
+# Python & test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
