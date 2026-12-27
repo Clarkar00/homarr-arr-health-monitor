@@ -36,9 +36,9 @@ Surfaces Sonarr and Radarr system health alerts alongside failed, blocked, or wa
 
 - **System Health (`/api/v3/health`):** Errors, warnings, and optional notices from Sonarr and Radarr with direct **Servarr Wiki** troubleshooting links and optional links to `/system/status`.
 - **Queue Attention Needed (`/api/v3/queue`):** Failed downloads, `importBlocked` items, optional `importPending` items, and any queue entry carrying `statusMessages` or `errorMessage`—with exact human-readable reasons shown inline in **Expanded** layout and on hover in **Compact** layout.
-- **Clean "All clear" state:** Once all monitored apps have finished loading with zero health alerts and zero stuck/failed queue items, the tile renders a quiet green banner (noting active download count if downloads are running normally).
+- **Clean "All clear" state:** Once all monitored apps finish loading and the entire queue has been checked with zero health alerts and zero stuck/failed items, the tile renders a quiet green banner (noting how many other items are in the queue). If a queue has more items than the checked page, it honestly shows a blue **No problems found so far** notice and a `12/40 checked` pill instead of claiming All clear.
 - **Problems only vs. Full overview:** Focus strictly on issues by default, or switch to **Full overview** to also list active healthy downloads with accessible progress bars and remaining time.
-- **Brand or minimal icons:** Automatically renders official Sonarr, Radarr, SABnzbd, NZBGet, qBittorrent, Transmission, Deluge, ruTorrent, and Aria2 icons from [homarr-labs/dashboard-icons](https://github.com/homarr-labs/dashboard-icons), or toggle **Show brand app & client icons** off for Homarr's built-in Tabler icons only (zero external image requests).
+- **Brand or minimal icons:** Automatically renders official Sonarr, Radarr, SABnzbd, NZBGet, qBittorrent, Transmission, Deluge, and ruTorrent icons from [homarr-labs/dashboard-icons](https://github.com/homarr-labs/dashboard-icons), or toggle **Show brand app & client icons** off for Homarr's built-in Tabler icons only (zero external image requests).
 - **Partial outage resilience:** If one server is restarting or unreachable, its status pill turns red with an inline error notice while the other app continues reporting normally.
 - **Strictly read-only (`GET` only):** Declares zero mutations—Homarr will not display a *"This widget can change remote data"* warning on import.
 
@@ -77,7 +77,7 @@ Both are generated directly from [widget.json](widget.json) via `python scripts/
 | Display mode | Problems only | *Problems only* shows health alerts and stuck/failed queue items (or a green **All clear** banner). *Full overview* also shows active healthy downloads with progress bars. |
 | Layout | Expanded | *Expanded* shows multi-line reasons and download client chips (~6×4). *Compact* shows dense single-line triage rows with full reasons on hover (~4×2). |
 | Apps to display | Sonarr & Radarr | Show both apps, or filter the tile to Sonarr only or Radarr only *(unified manifest only)*. |
-| Flag waiting-to-import items | On | Highlights `importPending` queue items as warnings even when `trackedDownloadStatus` is `ok`. Items with warning/error status or status messages are always shown. |
+| Flag waiting-to-import items | Off | Highlights `importPending` queue items as warnings even when `trackedDownloadStatus` is `ok`. Items with warning/error status or status messages are always shown. |
 | Show low-severity notices | Off | Includes `notice`-level `/api/v3/health` entries in addition to warnings and errors. |
 | Max items shown | 10 | Caps rendered alert/queue rows (`5`, `8`, `10`, `12`, `15`) to stay comfortably within Homarr's render budget; extra items are counted in the footer. |
 | Show brand app & client icons | On | Loads official app & download client SVGs from `homarr-labs/dashboard-icons`. Turn off for built-in Tabler icons only (zero external image requests). |
@@ -96,6 +96,7 @@ Custom widgets cannot define CSS classes, so key elements expose `data-arr-healt
 | `[data-arr-health="unavailable"]` | Full-widget error alert when all monitored apps fail |
 | `[data-arr-health="partial-error"]` | Inline error alert when one app is down/partial while the other remains live |
 | `[data-arr-health="all-clear"]` | Green "All clear" healthy banner |
+| `[data-arr-health="partly-checked"]` | Blue "No problems found so far" banner when more queue items exist beyond the checked page |
 | `[data-arr-health="section-health"]` | System Health section wrapper |
 | `[data-arr-health="section-queue-problems"]` | Queue Attention Needed section wrapper |
 | `[data-arr-health="section-active"]` | Active Downloads section wrapper |
@@ -112,7 +113,7 @@ Custom widgets cannot define CSS classes, so key elements expose `data-arr-healt
 | Import button stays disabled | Scroll down in Import Review and bind both **Sonarr** and **Radarr** integrations—or import a single-app manifest from `variants/`. |
 | *Couldn't load Sonarr or Radarr data* | Confirm each integration passes its connection test under **Management → Integrations**, and verify the signed-in viewer has **full integration access**. |
 | Widget fails for guests on a public board | Expected Homarr limitation: integration-backed custom widgets require signed-in viewers with `full` integration access. |
-| Footer shows *"first 25 checked"* or *"first 50 checked"* | Each queue query fetches `pageSize=25` per app (up to 50 combined) without nested series/movie objects to stay well under Homarr's 1 MiB response cap and JSX render budget. |
+| Footer shows *"first 12 checked"* or *"first 24 checked"* | Each queue query fetches `pageSize=12` per app (up to 24 combined) without nested series/movie objects to stay well under Homarr's 1 MiB response cap and template evaluation limits. |
 | Clicking Sonarr/Radarr does nothing | Enter a browser-reachable `http://` or `https://` base URL (without query strings or `#` fragments) in **Sonarr URL** / **Radarr URL** under widget settings. |
 | Workbench shows `UNKNOWN_MANTINE_PROP` warnings | Expected informational notices for the `data-arr-health` and `data-severity` Custom CSS hooks; Homarr passes them through to the DOM cleanly. |
 
@@ -122,6 +123,12 @@ Run all variant sync, privacy/schema guardrails, budget telemetry, mock fixture 
 
 ```powershell
 python scripts/run_checks.py
+```
+
+Run the real Homarr renderer suite against all three manifests (requires `git`, Node 22+, and `bun`; the first run clones Homarr `v2.17.1` and installs packages into `.homarr-src/`):
+
+```powershell
+python scripts/render_check.py
 ```
 
 Run the isolated local mock Sonarr (`:8989`) & Radarr (`:7878`) server to test every state against a local Homarr container without touching production:
@@ -134,7 +141,7 @@ python tests/mock_arr_server.py --scenario warning
 ## Known limits
 
 - Strictly read-only in v1.0 (no queue removal, blocklist, or retry actions).
-- Fetches up to `pageSize=25` queue records per app (50 combined) and renders up to `15` rows per tile to stay comfortably inside Homarr's response and template evaluation budgets.
+- Fetches up to `pageSize=12` queue records per app (24 combined) and renders up to `15` rows per tile to stay comfortably inside Homarr's response and template evaluation budgets.
 - Integration-backed requests require signed-in viewers with `full` integration access (no anonymous guest access).
 - Hover tooltips (`title`) do not appear on touch screens.
 - English labels only.

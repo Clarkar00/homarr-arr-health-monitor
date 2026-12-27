@@ -2,13 +2,24 @@
 
 All notable changes to **Arr Health Monitor** will be documented in this file.
 
+## [1.0.1] — Pre-Workshop Hardening
+
+### Added
+- Real Homarr `v2.17.1` renderer test suite (`scripts/render_check.py` and `tests/render/arr-health.render.spec.tsx`) verifying Workshop schema validation, interpreter limits, partial queues, malformed responses, and warning semantics across all three manifests.
+
+### Fixed
+- Stayed safely inside Homarr's template interpreter limits (25,000 operations / 4,000 collection items) under heavy queues and 24-episode season packs by lowering queue `pageSize` from `25` to `12` and capping processed `statusMessages` to 3 entries (2 messages each).
+- Prevented false green **All clear** / `OK` states when a queue has more items than the checked page—now shows a blue **No problems found so far** banner (`[data-arr-health="partly-checked"]`) and a `12/40 checked` pill.
+- Surfaced HTTP `200` wrong-shape responses (such as reverse-proxy login pages) as explicit `Unexpected response` errors instead of treating them as healthy.
+- Reduced false warnings by defaulting **Flag waiting-to-import items** to **Off**, flagging `downloadClientUnavailable` queue items, replacing "active downloads running normally" with "other item(s) in queue", and removing the missing `aria2.svg` icon lookup so Aria2 falls back cleanly to the built-in download icon.
+
 ## [1.0.0] — Initial Release
 
 ### Added
 - Strictly read-only (`GET` only) `homarr-custom-widget-v2` manifest (`widget.json`) for Sonarr & Radarr system health (`/api/v3/health`) and queue triage (`/api/v3/queue`).
 - Problems-only mode with a WCAG AA compliant green **All clear** state, plus Full Overview mode showing active downloads with accessible `role="progressbar"` bars.
 - Compact (~4×2) and Expanded (~6×4) responsive layouts with native Homarr Light and Dark Mantine 9 tokens and `data-arr-health` / `data-severity` Custom CSS hooks.
-- Official `homarr-labs/dashboard-icons` support for Sonarr, Radarr, SABnzbd, NZBGet, qBittorrent, Transmission, Deluge, ruTorrent, and Aria2, plus a `showAppIcons` switch for built-in Tabler icons only (zero external image requests).
+- Official `homarr-labs/dashboard-icons` support for Sonarr, Radarr, SABnzbd, NZBGet, qBittorrent, Transmission, Deluge, and ruTorrent, plus a `showAppIcons` switch for built-in Tabler icons only (zero external image requests).
 - Independent per-app fault tolerance (partial outage banners when one app is unreachable while the other remains live).
 - Single-app variant generator (`scripts/build_variants.py`) producing LF-normalized `variants/sonarr-only/widget.json` and `variants/radarr-only/widget.json` with locked scope and zero unused bindings.
 - Hardened static privacy & schema guardrail (`scripts/check_public.py`), 15-test `unittest` suite (`tests/test_check_public.py`), and local mock Sonarr/Radarr API server (`tests/mock_arr_server.py`).

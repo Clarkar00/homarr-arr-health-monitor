@@ -1,7 +1,7 @@
 {
   "$schema": "homarr-custom-widget-v2",
   "name": "Arr Health Monitor",
-  "description": "Read-only health and stuck-queue triage for Sonarr and Radarr. Surfaces system health warnings with Servarr Wiki links and highlights failed, blocked, or waiting-to-import queue items with human-readable reasons, brand or minimal icons, problems-only or full-overview modes, and a clean All Clear state. Reuses your existing Sonarr and Radarr integrations; viewers need full access to those integrations, so it won't load for guests on public boards.",
+  "description": "Read-only Sonarr & Radarr health and stuck-queue triage with Servarr Wiki links, human-readable reasons, brand or minimal icons, problems-only or overview modes, and an honest All Clear state. Reuses your integrations (requires full viewer access; no public-board guests). Setup: pick Sonarr & Radarr at import, place at ~6x4, set Refresh interval to 30-60s. Sonarr-only & Radarr-only versions: https://github.com/Clarkar00/homarr-arr-health-monitor",
   "sources": {
     "default": {
       "type": "integration",

@@ -16,7 +16,7 @@ Scenarios (--scenario <name>, or live switch via query ?scenario=<name>):
   - empty           : Zero health warnings and empty queues
   - partial-outage  : Sonarr healthy/warning, Radarr returns HTTP 502 Bad Gateway
   - auth-error      : Both return HTTP 401 Unauthorized
-  - stress-25       : 25 mixed queue items per app (50 total, reporting totalRecords=120) for render budget testing
+  - stress-25       : 25 mixed queue items per app (50 total, reporting totalRecords=60 per app) for render budget testing
 
 Usage:
   python tests/mock_arr_server.py --scenario warning
@@ -307,6 +307,15 @@ def build_handler(app: str, default_scenario: str, required_api_key: str | None)
 
             if parsed.path == "/api/v3/queue":
                 code, _, queue = make_fixtures(app, scenario)
+                if code == 200 and isinstance(queue, dict) and isinstance(queue.get("records"), list):
+                    raw_ps = (qs.get("pageSize") or [None])[0]
+                    if raw_ps is not None:
+                        try:
+                            ps = int(raw_ps)
+                        except ValueError:
+                            ps = None
+                        if ps is not None and ps >= 0:
+                            queue = {**queue, "pageSize": ps, "records": queue["records"][:ps]}
                 self._send_json(code, queue)
                 return
 
