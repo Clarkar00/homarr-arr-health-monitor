@@ -100,9 +100,9 @@ describe.each(FILES)("%s", (file) => {
 
   it("survives full pages of stuck 24-episode season packs plus health alerts", async () => {
     const packs = (): Reply => {
-      const reply = queue(25, { status: "completed", trackedDownloadStatus: "warning", trackedDownloadState: "importBlocked",
+      const reply = queue(60, { status: "completed", trackedDownloadStatus: "warning", trackedDownloadState: "importBlocked",
         statusMessages: Array.from({ length: 24 }, (_, e) => ({ title: `E${e}`, messages: [`Not an upgrade ${e}`, `Not found in release ${e}`] })) }, 60);
-      reply[1] = Array.from({ length: 6 }, (_, h) => ({ id: h, source: `Check${h}`, type: "warning", message: "Problem", wikiUrl: "https://wiki.servarr.com/x" }));
+      reply[1] = Array.from({ length: 25 }, (_, h) => ({ id: h, source: `Check${h}`, type: "warning", message: "Problem", wikiUrl: "https://wiki.servarr.com/x" }));
       return reply;
     };
     for (const mode of MODES) expect(await draw(file, { sonarr: packs(), radarr: packs() }, mode)).not.toMatch(BROKEN);
@@ -110,7 +110,7 @@ describe.each(FILES)("%s", (file) => {
 
   it("only says All clear when the whole queue was checked", async () => {
     expect(await draw(file, { sonarr: queue(3), radarr: queue(3) })).toContain("All clear");
-    const text = await draw(file, { sonarr: queue(25, {}, 40), radarr: queue(25, {}, 40) });
+    const text = await draw(file, { sonarr: queue(60), radarr: queue(60) });
     expect(text).not.toMatch(BROKEN);
     expect(text).not.toContain("All clear");
     expect(text).not.toContain("· OK");
@@ -132,5 +132,37 @@ describe.each(FILES)("%s", (file) => {
     expect(await draw(file, { sonarr: offline, radarr: offline })).toContain("Download client unavailable");
     const paused = queue(1, { status: "paused" });
     expect(await draw(file, { sonarr: paused, radarr: EMPTY })).not.toContain("running normally");
+  });
+
+  // Sonarr v3/v4 returns one queue record per episode, all sharing the pack's downloadId.
+  const pack = (n: number, extra = {}) =>
+    Array.from({ length: n }, (_, i) => item(i, { title: "Show.S01", downloadId: "PACK", ...extra }));
+  const reply = (records: any[]): Reply => [200, [], { totalRecords: records.length, records }];
+
+  it("shows a stuck season pack as one issue", async () => {
+    const stuck = reply(pack(24, { status: "completed", trackedDownloadStatus: "warning", trackedDownloadState: "importBlocked" }));
+    const text = await draw(file, { sonarr: stuck, radarr: stuck });
+    expect(text).toContain("1 issue");
+    expect(text).toContain("24 episodes");
+    expect(text.split("Show.S01").length - 1).toBe(file === "widget.json" ? 2 : 1);
+  });
+
+  it("finds a stalled download queued behind a healthy season pack", async () => {
+    const mixed = reply([...pack(24), item(99, { title: "Stalled one", downloadId: "X", status: "warning", timeleft: null })]);
+    const text = await draw(file, { sonarr: mixed, radarr: mixed });
+    expect(text).toContain("Stalled one");
+    expect(text).toContain("1 issue");
+  });
+
+  it("calls a healthy season pack All clear", async () => {
+    expect(await draw(file, { sonarr: reply(pack(24)), radarr: reply(pack(24)) })).toContain("All clear");
+  });
+
+  it("marks issue counts as partial and formats multi-day time left", async () => {
+    const partial = queue(60);
+    partial[2].records[0] = item(0, { status: "warning" });
+    expect(await draw(file, { sonarr: partial, radarr: partial })).toContain("1+ issues");
+    const slow = queue(1, { timeleft: "3.04:12:33.1234567" });
+    expect(await draw(file, { sonarr: slow, radarr: slow }, { displayMode: "overview" })).toContain("3d 04:12:33");
   });
 });
