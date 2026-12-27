@@ -2,6 +2,8 @@
 
 A strictly read-only health and stuck-queue triage widget for **Homarr v2 Custom Widgets** (`homarr-custom-widget-v2`).
 
+**[Install from Homarr Workshop](https://homarr.dev/workshop/70cavfbeuk8w2gd)** · [Download the manifest](widget.json)
+
 Surfaces Sonarr and Radarr system health alerts alongside failed, blocked, or waiting-to-import queue items with human-readable reasons, automatic app & download client icons, native Homarr Light/Dark theme support, and a calm green **All clear** state when nothing needs attention.
 
 > Tested on Homarr `v2.17.1` · Strictly read-only (`GET` only) · MIT licensed.
