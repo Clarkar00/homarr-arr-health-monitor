@@ -76,7 +76,7 @@ def build_variant(base: dict, app: str) -> dict:
         manifest["options"].pop("radarrUrl", None)
         manifest["options"]["showAppIcons"]["description"] = (
             "Display official Sonarr and download client icons (SABnzbd, NZBGet, qBittorrent, "
-            "Transmission, Deluge, ruTorrent, Aria2) from homarr-labs/dashboard-icons. Turn off "
+            "Transmission, Deluge, ruTorrent) from homarr-labs/dashboard-icons. Turn off "
             "for built-in Tabler icons only (zero external image requests)."
         )
         manifest["options"]["showFooter"]["description"] = (
@@ -110,7 +110,7 @@ def build_variant(base: dict, app: str) -> dict:
         manifest["options"].pop("sonarrUrl", None)
         manifest["options"]["showAppIcons"]["description"] = (
             "Display official Radarr and download client icons (SABnzbd, NZBGet, qBittorrent, "
-            "Transmission, Deluge, ruTorrent, Aria2) from homarr-labs/dashboard-icons. Turn off "
+            "Transmission, Deluge, ruTorrent) from homarr-labs/dashboard-icons. Turn off "
             "for built-in Tabler icons only (zero external image requests)."
         )
         manifest["options"]["showFooter"]["description"] = (
